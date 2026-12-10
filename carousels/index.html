@@ -94,17 +94,18 @@ const posts=[
  {id:9,h:'sweet_oranges666',av:'OR',n:5,ar:'1/1',w:900,hh:900,t:'Orange agency intro',d:'A social media agency introduces itself, starting from one orange dot.'}
 ];
 const words=['','one','two','three','four','five','six','seven','eight','nine'];
+const B=location.pathname.startsWith('/carousels')?'/carousels/img/':'/img/';
 const g=document.getElementById('grid');
 g.innerHTML=posts.map((p,i)=>{
  const n=i+1,f=p.id||n,k=[...Array(p.n)].map((_,j)=>j+1);
- const imgs=k.map(s=>`<img src="/carousels/img/c${f}-${s}.jpg" alt="${p.t}, slide ${s} of ${p.n}" loading="${n<3?'eager':'lazy'}" width="${p.w}" height="${p.hh}">`).join('');
+ const imgs=k.map(s=>`<img src="${B}c${f}-${s}.jpg" alt="${p.t}, slide ${s} of ${p.n}" loading="${n<3?'eager':'lazy'}" width="${p.w}" height="${p.hh}">`).join('');
  return `<article class="post" data-n="${p.n}">
   <div class="ph"><div class="av">${p.av}</div><div><div class="h">${p.h}</div><div class="t">Carousel ${n} of ${posts.length}</div></div><div class="n"><span class="c">1</span> / ${p.n}</div></div>
   <div class="vp"><div class="sc" style="aspect-ratio:${p.ar}" tabindex="0" aria-label="${p.t} carousel">${imgs}</div>
    <button class="nav p" aria-label="Previous slide" disabled>‹</button><button class="nav x" aria-label="Next slide">›</button></div>
   <div class="dots">${'<i></i>'.repeat(p.n)}</div>
   <div class="cap"><h2>${p.t}</h2><p>${p.d}</p></div>
-  <div class="strip"><span>Full length, all ${words[p.n]} slides joined</span><div class="sw"><img style="min-width:${p.n*104}px" src="/carousels/img/c${f}-strip.jpg" alt="${p.t}, full length" loading="lazy"></div></div>
+  <div class="strip"><span>Full length, all ${words[p.n]} slides joined</span><div class="sw"><img style="min-width:${p.n*104}px" src="${B}c${f}-strip.jpg" alt="${p.t}, full length" loading="lazy"></div></div>
  </article>`;
 }).join('');
 
