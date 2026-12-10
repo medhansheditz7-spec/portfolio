@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Instagram Carousels</title>
+<meta name="claude:search" content="A presentation page of ten Instagram carousels for several accounts. Each carousel appears as a swipeable Instagram-style post with its slides, dots and arrows, plus a strip showing the full panorama joined end to end. Clean white page with bold red accents, like a design portfolio or client preview.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a confident studio handing over finished work; quiet frame, loud work.
+   IDEA: an Instagram feed proof sheet, each post live and swipeable.
+   PICTURE: the four carousels themselves, in phone-post frames.
+   COLOUR and TYPE: white ground, ink #111, the brand's red #d4141c as the one accent; Archivo throughout.
+   LAYOUT: title band, then a two-column grid of posts, each with its full panorama strip beneath. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0f);--ink:light-dark(#111,#f2f2f2);--mut:light-dark(#6b6b6b,#9a9a9a);--line:light-dark(#e6e6e6,#262628);--card:light-dark(#fff,#161618);--red:#d4141c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{border-bottom:1px solid var(--line)}
+.hero h1{font-size:clamp(32px,5vw,52px);line-height:1.05;font-weight:900;margin:0 0 14px;text-wrap:balance;letter-spacing:-.02em}
+.hero h1 span{color:var(--red)}
+.hero p{margin:0;max-width:62ch;color:var(--mut);font-size:17px}
+.meta{display:flex;flex-wrap:wrap;gap:8px 24px;margin-top:22px;font-size:14px}
+.meta b{display:block;font-weight:700;color:var(--ink)}
+.meta div{color:var(--mut)}
+</style>
+<header class="band hero"><div class="wrap">
+  <h1><span>Instagram</span> Carousels</h1>
+  <p>Ten Instagram carousels. Swipe or use the arrows to see each one as it appears in the feed. The strip under each post shows the full design joined end to end.</p>
+  <div class="meta">
+    <div><b>Designed by</b>Medhansh Tewary</div>
+    <div><b>Formats</b>4:5 portrait and 1:1 square</div>
+    <div><b>Set</b>10 carousels, 52 slides</div>
+  </div>
+</div></header>
+
+<style>
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr));gap:clamp(28px,4vw,56px) clamp(20px,3vw,44px)}
+.post{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;max-width:520px;width:100%;justify-self:center;align-self:start}
+.ph{display:flex;align-items:center;gap:10px;padding:12px 14px}
+.av{width:34px;height:34px;border-radius:50%;background:#111;color:#fff;display:grid;place-items:center;font-weight:900;font-size:12px;outline:2px solid var(--red);outline-offset:2px;flex:none}
+.ph .h{font-weight:700;font-size:14px;line-height:1.2}
+.ph .t{font-size:13px;color:var(--mut)}
+.ph .n{margin-left:auto;font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap}
+.vp{position:relative}
+.sc{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;background:#ddd}
+.sc::-webkit-scrollbar{display:none}
+.sc img{flex:0 0 100%;width:100%;height:100%;object-fit:cover;scroll-snap-align:start;display:block}
+.nav{position:absolute;top:50%;translate:0 -50%;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:#111;font:700 20px/1 Archivo,sans-serif;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.18);display:grid;place-items:center;transition:opacity .2s}
+.nav.p{left:10px}.nav.x{right:10px}
+.nav[disabled]{opacity:0;pointer-events:none}
+.nav:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.dots{display:flex;justify-content:center;gap:6px;padding:12px 0 4px}
+.dots i{width:7px;height:7px;border-radius:50%;background:var(--line);transition:background .2s,transform .2s}
+.dots i.on{background:var(--red);transform:scale(1.15)}
+.cap{padding:6px 16px 16px}
+.cap h2{font-size:17px;line-height:1.3;margin:0 0 2px;font-weight:700}
+.cap p{margin:0;font-size:14px;color:var(--mut)}
+.strip{border-top:1px solid var(--line);padding:12px 14px 14px}
+.strip span{display:block;font-size:13px;color:var(--mut);margin-bottom:8px}
+.strip .sw{overflow-x:auto;border-radius:6px}
+.strip img{display:block;width:100%;height:auto}
+.live{color:var(--red);font-weight:700}
+.ig{display:inline-flex;align-items:center;min-height:44px;margin-top:8px;padding:0 16px;border-radius:999px;background:var(--ink);color:var(--bg);font-weight:700;font-size:14px;text-decoration:none}
+.ig:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.foot{border-top:1px solid var(--line);color:var(--mut);font-size:14px}
+</style>
+<main class="band"><div class="wrap grid" id="grid"></div></main>
+
+<footer class="band foot"><div class="wrap">Designed by Medhansh Tewary · Previews are scaled for the web. Full-size slides are supplied separately.</div></footer>
+
+<script>
+{
+const FP={h:'firstprinciples.hq',av:'FP',n:5,ar:'4/5',w:720,hh:900};
+const posts=[
+ {...FP,t:'Content is an ecosystem',d:'Why one idea should become many posts, not one.'},
+ {...FP,t:'Goals need actions',d:'A push from talking about goals to acting on them.'},
+ {...FP,t:'Content on life support',d:'When the story is stronger than the business.'},
+ {...FP,t:'Founders with branding',d:'Branding can delay the truth. It cannot replace it.'},
+ {...FP,t:'Patterns, not luck',d:'Successful people see the patterns behind events.'},
+ {...FP,t:'A podcast over an MBA',d:'Learning from founders while they are still in the fight.'},
+ {...FP,t:'Five seconds of courage',d:'The moments that change a life start with one message.'},
+ {...FP,id:10,t:'Mediocrity got a rebrand',d:'Startup culture made mediocrity look ambitious. The market exposes it.'},
+ {id:8,h:'viyaan5_football',av:'VG',n:7,ar:'1/1',w:900,hh:900,t:'My football journey',d:'Six years of a young footballer, from tiny kicks to trophies.'},
+ {id:9,h:'sweet_oranges666',av:'OR',n:5,ar:'1/1',w:900,hh:900,t:'Orange agency intro',d:'A social media agency introduces itself, starting from one orange dot.'}
+];
+const words=['','one','two','three','four','five','six','seven','eight','nine'];
+const g=document.getElementById('grid');
+g.innerHTML=posts.map((p,i)=>{
+ const n=i+1,f=p.id||n,k=[...Array(p.n)].map((_,j)=>j+1);
+ const imgs=k.map(s=>`<img src="/carousels/img/c${f}-${s}.jpg" alt="${p.t}, slide ${s} of ${p.n}" loading="${n<3?'eager':'lazy'}" width="${p.w}" height="${p.hh}">`).join('');
+ return `<article class="post" data-n="${p.n}">
+  <div class="ph"><div class="av">${p.av}</div><div><div class="h">${p.h}</div><div class="t">Carousel ${n} of ${posts.length}</div></div><div class="n"><span class="c">1</span> / ${p.n}</div></div>
+  <div class="vp"><div class="sc" style="aspect-ratio:${p.ar}" tabindex="0" aria-label="${p.t} carousel">${imgs}</div>
+   <button class="nav p" aria-label="Previous slide" disabled>‹</button><button class="nav x" aria-label="Next slide">›</button></div>
+  <div class="dots">${'<i></i>'.repeat(p.n)}</div>
+  <div class="cap"><h2>${p.t}</h2><p>${p.d}</p></div>
+  <div class="strip"><span>Full length, all ${words[p.n]} slides joined</span><div class="sw"><img style="min-width:${p.n*104}px" src="/carousels/img/c${f}-strip.jpg" alt="${p.t}, full length" loading="lazy"></div></div>
+ </article>`;
+}).join('');
+
+for(const a of document.querySelectorAll('.post')){
+ const sc=a.querySelector('.sc'),pv=a.querySelector('.p'),nx=a.querySelector('.x'),dots=[...a.querySelectorAll('.dots i')],c=a.querySelector('.c');
+ const idx=()=>Math.round(sc.scrollLeft/sc.clientWidth);
+ const last=+a.dataset.n-1;
+ const go=k=>{k=Math.max(0,Math.min(last,k));sc.scrollTo({left:k*sc.clientWidth,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
+ const upd=()=>{const k=idx();dots.forEach((d,j)=>d.classList.toggle('on',j===k));c.textContent=k+1;pv.disabled=k===0;nx.disabled=k===last};
+ sc.addEventListener('scroll',upd,{passive:true});
+ pv.addEventListener('click',()=>go(idx()-1));
+ nx.addEventListener('click',()=>go(idx()+1));
+ sc.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();go(idx()+1)}if(e.key==='ArrowLeft'){e.preventDefault();go(idx()-1)}});
+ upd();
+}
+}
+</script>
+</body>
+</html>
