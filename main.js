@@ -54,8 +54,25 @@
         { drive: '1teZA-QESJQZuMX76my92USL6leTWGFJb', alt: 'Final poster' },
         { drive: '1XHIFMxqGGCdmfKaYh-AXkZhOjw3z2MKp', alt: 'CR7 poster' }
       ]
+    },
+    {
+      n: '04', title: 'Social Media Carousels',
+      desc: 'Ten carousels for founders, an athlete and an agency. Swipe through each one, or see the full strip.',
+      carousels: [
+        { id: 'c1', t: 'Content is an ecosystem', u: 'firstprinciples.hq', n: 5, r: 'p' },
+        { id: 'c2', t: 'Goals need actions', u: 'firstprinciples.hq', n: 5, r: 'p' },
+        { id: 'c3', t: 'Content on life support', u: 'firstprinciples.hq', n: 5, r: 'p' },
+        { id: 'c4', t: 'Founders with branding', u: 'firstprinciples.hq', n: 5, r: 'p' },
+        { id: 'c5', t: 'Patterns, not luck', u: 'firstprinciples.hq', n: 5, r: 'p' },
+        { id: 'c6', t: 'A podcast over an MBA', u: 'firstprinciples.hq', n: 5, r: 'p' },
+        { id: 'c7', t: 'Five seconds of courage', u: 'firstprinciples.hq', n: 5, r: 'p' },
+        { id: 'c10', t: 'Mediocrity got a rebrand', u: 'firstprinciples.hq', n: 5, r: 'p' },
+        { id: 'c8', t: 'My football journey', u: 'viyaan5_football', n: 7, r: 's' },
+        { id: 'c9', t: 'Orange agency intro', u: 'sweet_oranges666', n: 5, r: 's' }
+      ]
     }
   ];
+  var CIMG = 'carousels/img/';
 
   function srcFor(it, size, alt) {
     if (it.src) return it.src;
@@ -130,7 +147,9 @@
 
   function buildGallery(data) {
     gal.innerHTML = '';
+    gal.classList.toggle('cg', !!data.carousels);
     if (epIO) epIO.disconnect();
+    if (data.carousels) { buildCarousels(data); return; }
     epIO = new IntersectionObserver(function (es) {
       es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); epIO.unobserve(e.target); } });
     }, { root: ep, rootMargin: '0px 0px -6% 0px', threshold: 0.05 });
@@ -153,6 +172,84 @@
       gal.appendChild(f);
       epIO.observe(f);
     });
+  }
+
+  /* EP.04: each carousel is a swipeable post; "Full strip" shows how the slides join */
+  function buildCarousels(data) {
+    epIO = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); epIO.unobserve(e.target); } });
+    }, { root: ep, rootMargin: '0px 0px -6% 0px', threshold: 0.05 });
+    data.carousels.forEach(function (c, ci) {
+      var card = document.createElement('article'); card.className = 'cp ' + (c.r === 's' ? 'sq' : 'pt');
+      card.setAttribute('aria-label', c.t + ', carousel of ' + c.n + ' slides');
+      var slides = '', dots = '';
+      for (var k = 1; k <= c.n; k++) {
+        slides += '<img src="' + CIMG + c.id + '-' + k + '.jpg" alt="' + c.t + ', slide ' + k + ' of ' + c.n + '" draggable="false" decoding="async" loading="' + (ci < 2 && k === 1 ? 'eager' : 'lazy') + '">';
+        dots += '<i' + (k === 1 ? ' class="on"' : '') + '></i>';
+      }
+      card.innerHTML =
+        '<div class="cp-h"><span class="cp-av" aria-hidden="true">' + c.u.charAt(0).toUpperCase() + '</span><span class="cp-u">' + c.u + '</span><span class="cp-c mono" aria-live="polite">1 / ' + c.n + '</span></div>' +
+        '<div class="cp-v">' +
+          '<div class="cp-tr" tabindex="0" aria-label="Slides, swipe sideways">' + slides + '</div>' +
+'<button class="cp-a pv" type="button" aria-label="Previous slide" disabled>&larr;</button><button class="cp-a nx" type="button" aria-label="Next slide">&rarr;</button>' +
+        '</div>' +
+        '<div class="cp-f"><div class="cp-dots" aria-hidden="true">' + dots + '</div>' +
+          '<button class="cp-s" type="button">Full strip</button></div>' +
+        '<h4 class="cp-t">' + c.t + '</h4>';
+      gal.appendChild(card);
+      epIO.observe(card);
+      var tr = card.querySelector('.cp-tr'), cnt = card.querySelector('.cp-c'),
+        ds = card.querySelectorAll('.cp-dots i'), pv = card.querySelector('.pv'), nx = card.querySelector('.nx'), idx = 0;
+      function at() { return Math.round(tr.scrollLeft / Math.max(1, tr.clientWidth)); }
+      function sync() {
+        var i = Math.max(0, Math.min(c.n - 1, at())); if (i === idx && cnt.textContent.indexOf(String(i + 1) + ' ') === 0) return;
+        idx = i; cnt.textContent = (i + 1) + ' / ' + c.n;
+        for (var q = 0; q < ds.length; q++) ds[q].className = q === i ? 'on' : '';
+        pv.disabled = i === 0; nx.disabled = i === c.n - 1;
+      }
+      var sr = 0; tr.addEventListener('scroll', function () { cancelAnimationFrame(sr); sr = requestAnimationFrame(sync); }, { passive: true });
+      function go(d) { tr.scrollTo({ left: (at() + d) * tr.clientWidth, behavior: reduce ? 'auto' : 'smooth' }); }
+      pv.addEventListener('click', function () { go(-1); });
+      nx.addEventListener('click', function () { go(1); });
+      tr.addEventListener('keydown', function (e) { if (e.key === 'ArrowRight') { e.preventDefault(); go(1); } if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); } });
+      /* mouse drag on desktop (touch swipes natively) */
+      var dn = false, sx = 0, sl = 0;
+      tr.addEventListener('pointerdown', function (e) { if (e.pointerType !== 'mouse') return; dn = true; sx = e.clientX; sl = tr.scrollLeft; tr.classList.add('dr'); });
+      window.addEventListener('pointermove', function (e) { if (dn) tr.scrollLeft = sl - (e.clientX - sx); });
+      window.addEventListener('pointerup', function () {
+        if (!dn) return; dn = false; tr.classList.remove('dr');
+        var d = tr.scrollLeft - sl, w = tr.clientWidth, base = Math.round(sl / w);
+        tr.scrollTo({ left: (base + (d > w * 0.12 ? 1 : d < -w * 0.12 ? -1 : 0)) * w, behavior: 'smooth' });
+      });
+      card.querySelector('.cp-s').addEventListener('click', function (e) { openStrip(c, e.currentTarget); });
+    });
+  }
+
+  /* full strip in the viewer: fitted on wide screens, tap to zoom and pan; zoomed on phones */
+  var stripFocus = null;
+  function openStrip(c, from) {
+    stripFocus = from;
+    lbOpen = true; lb.classList.add('on'); lb.setAttribute('data-strip', '1');
+    lbStage.innerHTML = ''; lbN.innerHTML = '';
+    var wrap = document.createElement('div'); wrap.className = 'stp';
+    var img = new Image(); img.alt = c.t + ', all ' + c.n + ' slides joined'; img.draggable = false; img.decoding = 'async';
+    img.src = CIMG + c.id + '-strip.jpg';
+    wrap.appendChild(img); lbStage.appendChild(wrap);
+    var zoomed = window.innerWidth < 900;
+    function setZoom(z) { zoomed = z; wrap.classList.toggle('z', z); zb.textContent = z ? 'Fit to screen' : 'Zoom in'; if (!z) wrap.scrollLeft = 0; }
+    var t = document.createElement('span'); t.textContent = c.t; t.style.color = 'var(--bmute)'; t.style.padding = '6px 2px';
+    var zb = document.createElement('button'); zb.type = 'button';
+    zb.onclick = function () { setZoom(!zoomed); };
+    lbN.appendChild(t); lbN.appendChild(zb);
+    setZoom(zoomed);
+    var dn = false, sx = 0, sl = 0, mv = 0;
+    wrap.addEventListener('pointerdown', function (e) { if (e.pointerType !== 'mouse') return; dn = true; mv = 0; sx = e.clientX; sl = wrap.scrollLeft; wrap.classList.add('dr'); });
+    wrap.addEventListener('pointermove', function (e) { if (!dn) return; mv += Math.abs(e.movementX || 0); wrap.scrollLeft = sl - (e.clientX - sx); });
+    var up = function () { if (!dn) return; dn = false; wrap.classList.remove('dr'); };
+    wrap.addEventListener('pointerup', function (e) { var was = dn && mv < 6; up(); if (was && e.pointerType === 'mouse' && !zoomed) setZoom(true); });
+    wrap.addEventListener('pointerleave', up);
+    if (hasGsap && !reduce) gsap.fromTo(img, { opacity: 0, scale: 0.98 }, { opacity: 1, scale: 1, duration: 0.6, ease: 'power3.out' });
+    setTimeout(function () { $('#lb-x').focus({ preventScroll: true }); }, 40);
   }
 
   function openEp(i, trigger, push) {
@@ -231,6 +328,7 @@
   function closeLb() {
     if (!lbOpen) return;
     lbOpen = false; lb.classList.remove('on'); lbStage.innerHTML = ''; lbN.innerHTML = '';
+    if (lb.getAttribute('data-strip')) { lb.removeAttribute('data-strip'); if (stripFocus && stripFocus.focus) stripFocus.focus({ preventScroll: true }); stripFocus = null; }
     if (lb.getAttribute('data-video')) { lb.removeAttribute('data-video'); if (!ep.classList.contains('on') && !vg.classList.contains('on')) lockScroll(false); }
   }
 
@@ -285,9 +383,9 @@
   (function () {
     var sg = $('#sg'); if (!sg) return;
     var veil = $('#sg-veil'), vimg = $('img', veil), vcard = $('.sg-card', veil);
-    var ROWS = 3, rows = [];
+    var rows = [], tiles = [];
     function rot(arr, n) { return arr.slice(n).concat(arr.slice(0, n)); }
-    [0, 3, 5].forEach(function (off, ri) {
+    [0].forEach(function (off, ri) {
       var row = document.createElement('div'); row.className = 'sg-row';
       var order = rot(SOCIAL, off);
       for (var c = 0; c < 3; c++) {
@@ -301,10 +399,11 @@
         });
       }
       sg.appendChild(row);
-      rows.push({ el: row, x: 0, dir: ri % 2 ? 1 : -1, k: [1, 0.7, 1.25][ri], setW: 0 });
+      rows.push({ el: row, x: 0, dir: -1, k: 1, setW: 0 });
     });
     var N = SOCIAL.length;
     function measure() {
+      tiles = $$('.sg-t', sg).map(function (t) { return { el: t, c: t.offsetLeft + t.offsetWidth / 2 }; });
       rows.forEach(function (r) {
         var kids = r.el.children; r.setW = kids[N].offsetLeft - kids[0].offsetLeft;
         if (!r.setW) return;
@@ -326,6 +425,14 @@
         if (r.x <= -r.setW) r.x += r.setW; else if (r.x > 0) r.x -= r.setW;
         r.el.style.transform = 'translate3d(' + r.x.toFixed(1) + 'px,0,0)';
       });
+      /* the reel nearest the centre comes forward, the rest settle back */
+      var half = sg.clientWidth / 2, x0 = rows[0].x;
+      for (var ti = 0; ti < tiles.length; ti++) {
+        var d = Math.min(1, Math.abs(tiles[ti].c + x0 - half) / (half * 1.1));
+        var e = d * d * (3 - 2 * d);
+        tiles[ti].el.style.transform = 'scale(' + (1 - e * 0.24).toFixed(3) + ')';
+        tiles[ti].el.style.opacity = (1 - e * 0.55).toFixed(3);
+      }
       requestAnimationFrame(frame);
     }
     function go() { if (running || reduce) return; running = true; last = performance.now(); requestAnimationFrame(frame); }
