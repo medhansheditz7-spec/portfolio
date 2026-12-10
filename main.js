@@ -208,7 +208,13 @@
         pv.disabled = i === 0; nx.disabled = i === c.n - 1;
       }
       var sr = 0; tr.addEventListener('scroll', function () { cancelAnimationFrame(sr); sr = requestAnimationFrame(sync); }, { passive: true });
-      function go(d) { tr.scrollTo({ left: (at() + d) * tr.clientWidth, behavior: reduce ? 'auto' : 'smooth' }); }
+      /* until someone touches this carousel, keep it on slide 1 while images arrive (some browsers re-snap on load) */
+      var touched = false;
+      ['pointerdown', 'touchstart', 'keydown', 'wheel'].forEach(function (ev) { tr.addEventListener(ev, function () { touched = true; }, { passive: true }); });
+      Array.prototype.forEach.call(tr.querySelectorAll('img'), function (im) {
+        im.addEventListener('load', function () { if (!touched && tr.scrollLeft !== 0) { tr.scrollLeft = 0; sync(); } });
+      });
+      function go(d) { touched = true; tr.scrollTo({ left: (at() + d) * tr.clientWidth, behavior: reduce ? 'auto' : 'smooth' }); }
       pv.addEventListener('click', function () { go(-1); });
       nx.addEventListener('click', function () { go(1); });
       tr.addEventListener('keydown', function (e) { if (e.key === 'ArrowRight') { e.preventDefault(); go(1); } if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); } });
