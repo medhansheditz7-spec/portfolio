@@ -1012,7 +1012,7 @@
     var GLY = 'ABCDEFGHJKLMNPRSTUVWXYZ0123456789#%&/<>=+*';
     var pn = $('#ld-pn'), pnT = $('#ld-pn-t'), pnB = $('#ld-pn-b'), spd = 1, tls = [];
     var MSG = [
-      ['Notification', 'A new visitor has entered.'],
+      ['Alert!', 'A new visitor has entered.'],
       ['Achievement unlocked', 'Good taste. You found the right link.'],
       ['Quest', 'Stay awhile and look around.']
     ];
@@ -1174,13 +1174,25 @@
         .to(pn, { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.3, ease: 'power3.out' }, t + 0.22)
         .add(burst(0, 0.8, 0.3), t + 0.1);
       t += 0.5;
-      MSG.forEach(function (m, i) {
-        var len = 0.35 + m[1].length * 0.012;
-        if (i > 0) a.add(burst(0, 0.85, 0.28), t - 0.08);
-        a.call(function () { pnT.textContent = m[0]; if (i === 1) stEl.textContent = 'Scanning'; }, null, t)
-          .add(typeOn(pnB, m[1], len), t);
-        t += len + 0.95;
-      });
+      var sweep = $('.ld-sweep', pn), red = $('.ld-red', pn);
+      function say(m, at) { var len = 0.35 + m[1].length * 0.012; a.call(function () { pnT.textContent = m[0]; }, null, at).add(typeOn(pnB, m[1], len), at); return len; }
+      /* 1: red alert */
+      t += say(MSG[0], t) + 0.95;
+      /* 2: holo scan sweeps the red away */
+      a.call(function () { stEl.textContent = 'Scanning'; pnT.textContent = 'Scanning'; }, null, t)
+        .add(typeOn(pnB, 'Scanning visitor', 0.45), t)
+        .set(sweep, { opacity: 1, top: '-48%' }, t + 0.15)
+        .to(sweep, { top: '100%', duration: 1.15, ease: 'power1.inOut' }, t + 0.15)
+        .fromTo(red, { clipPath: 'inset(0% 0% 0% 0%)' }, { clipPath: 'inset(100% 0% 0% 0%)', duration: 1.15, ease: 'power1.inOut', immediateRender: false }, t + 0.15)
+        .call(function () { pn.classList.remove('al'); }, null, t + 0.7)
+        .to(sweep, { opacity: 0, duration: 0.2 }, t + 1.2);
+      t += 1.55;
+      /* 3: teal achievement */
+      a.add(burst(0, 0.85, 0.28), t - 0.08).call(function () { pn.classList.add('tl'); }, null, t);
+      t += say(MSG[1], t) + 0.95;
+      /* 4: back to neutral for the quest */
+      a.add(burst(0, 0.85, 0.28), t - 0.08).call(function () { pn.classList.remove('tl'); }, null, t);
+      t += say(MSG[2], t) + 0.95;
       a.add(burst(0, 1, 0.3), t - 0.1)
         .to(pn, { clipPath: 'inset(50% 0% 50% 0%)', duration: 0.18, ease: 'power3.in' }, t)
         .to(pn, { clipPath: 'inset(50% 50% 50% 50%)', duration: 0.16, ease: 'power3.in' }, t + 0.18)
