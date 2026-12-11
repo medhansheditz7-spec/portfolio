@@ -1009,6 +1009,7 @@
     window.scrollTo(0, 0);
     var stEl = $('#ld-st'), wrap = $('#ld-words'), cv = $('.ld-ink');
     var ink = { p: 0, g: 0 }, glitch = { v: 0 }, done = false;
+    var RED = [0.79, 0.07, 0.17], TEAL = [0.1, 0.72, 0.78], bg = { c0: RED, a0: 0, c1: RED, a1: 0, s: 0 };
     var GLY = 'ABCDEFGHJKLMNPRSTUVWXYZ0123456789#%&/<>=+*';
     var pn = $('#ld-pn'), pnT = $('#ld-pn-t'), pnB = $('#ld-pn-b'), spd = 1, tls = [];
     var MSG = [
@@ -1038,7 +1039,7 @@
     if (gl) {
       var vs = 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
       var fs = [
-        'precision mediump float;uniform vec2 r;uniform float p,t,g;',
+        'precision mediump float;uniform vec2 r;uniform float p,t,g,uA0,uA1,uS;uniform vec3 uC0,uC1;',
         'float h(vec2 q){return fract(sin(dot(q,vec2(127.1,311.7)))*43758.5453);}',
         'float n(vec2 q){vec2 i=floor(q),f=fract(q);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1.,0.)),f.x),mix(h(i+vec2(0.,1.)),h(i+1.),f.x),f.y);}',
         'float fb(vec2 q){float s=0.,a=.5;for(int k=0;k<4;k++){s+=a*n(q);q*=2.03;a*=.5;}return s;}',
@@ -1053,7 +1054,17 @@
         'float e=(1.-smoothstep(0.,.03,abs(v-th)))*live;',
         'float er=(1.-smoothstep(0.,.03,abs(v-th-o)))*live;float eb=(1.-smoothstep(0.,.03,abs(v-th+o)))*live;',
         'float sl=.9+.1*step(1.,mod(gl_FragCoord.y,3.));float gr=(h(gl_FragCoord.xy+tk)-.5)*.035;',
-        'vec3 ink=vec3(.043)*sl+gr;',
+        'float rw=floor(uv.y*70.);float tk2=floor(t*9.);float tear=step(.93,h(vec2(rw,tk2)))*(h(vec2(rw,tk2+7.))-.5)*.3;',
+        'vec2 q2=vec2(uv.x*r.x/r.y,uv.y)*3.+vec2(t*.045+tear,-t*.03);',
+        'float tx=fb(q2);float txr=fb(q2+vec2(.03+g*.05,0.));',
+        'float blk=step(.99,h(floor(uv*vec2(56.,32.))+floor(t*6.)));',
+        'float se=mix(1.12,-.12,uS);float nw=step(se,uv.y);',
+        'vec3 tc=mix(uC0*uA0,uC1*uA1,nw);',
+        'vec3 ink=(vec3(.04)+vec3(tx*.06,tx*.055,tx*.055)+vec3(txr*.035,0.,0.)+tc*(.09+tx*.36)+blk*(vec3(.05)+tc*.35))*sl+gr;',
+        'float live2=step(.001,uS)*(1.-step(.999,uS));',
+        'float grid=max(step(.82,fract(gl_FragCoord.x/6.)),step(.82,fract(gl_FragCoord.y/6.)));',
+        'float band=exp(-pow((uv.y-se)/.012,2.));float trail=smoothstep(.22,0.,uv.y-se)*nw;',
+        'ink+=vec3(.55,1.,.95)*(band*.85+trail*grid*.22+band*grid*.5)*live2;',
         'vec3 col=ink+vec3(.95,.07,.17)*er+vec3(.91,.89,.85)*e*.42+vec3(.03,.03,.05)*eb;',
         'col+=vec3(.79,.07,.17)*step(.001,abs(dx))*.08*a*g;',
         'float al=clamp(max(a,max(er,max(e,eb))*.95),0.,1.);',
@@ -1068,6 +1079,7 @@
           var buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
           gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
           var al = gl.getAttribLocation(prog, 'a'); gl.enableVertexAttribArray(al); gl.vertexAttribPointer(al, 2, gl.FLOAT, false, 0, 0);
+          var uC0 = gl.getUniformLocation(prog, 'uC0'), uC1 = gl.getUniformLocation(prog, 'uC1'), uA0 = gl.getUniformLocation(prog, 'uA0'), uA1 = gl.getUniformLocation(prog, 'uA1'), uS = gl.getUniformLocation(prog, 'uS'); window.__ldU = [uC0, uC1, uA0, uA1, uS];
           uR = gl.getUniformLocation(prog, 'r'); uP = gl.getUniformLocation(prog, 'p'); uT = gl.getUniformLocation(prog, 't'); uG = gl.getUniformLocation(prog, 'g');
           gl.clearColor(0, 0, 0, 0);
         } else gl = null;
@@ -1083,6 +1095,7 @@
     function drawInk() {
       if (!gl) { loader.style.opacity = String(1 - ink.p); return; }
       gl.clear(gl.COLOR_BUFFER_BIT);
+      var U = window.__ldU; gl.uniform3fv(U[0], bg.c0); gl.uniform3fv(U[1], bg.c1); gl.uniform1f(U[2], bg.a0); gl.uniform1f(U[3], bg.a1); gl.uniform1f(U[4], bg.s);
       gl.uniform2f(uR, cv.width, cv.height); gl.uniform1f(uP, ink.p); gl.uniform1f(uT, (performance.now() - t0) / 1000); gl.uniform1f(uG, ink.g);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     }
@@ -1174,24 +1187,21 @@
         .to(pn, { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.3, ease: 'power3.out' }, t + 0.22)
         .add(burst(0, 0.8, 0.3), t + 0.1);
       t += 0.5;
-      var sweep = $('.ld-sweep', pn), red = $('.ld-red', pn);
       function say(m, at) { var len = 0.35 + m[1].length * 0.012; a.call(function () { pnT.textContent = m[0]; }, null, at).add(typeOn(pnB, m[1], len), at); return len; }
-      /* 1: red alert */
+      /* 1: alert, the screen behind turns red */
+      a.call(function () { bg.c0 = RED; }, null, t).to(bg, { a0: 1, duration: 0.45, ease: 'power2.out' }, t).add(burst(0, 0.9, 0.3), t);
       t += say(MSG[0], t) + 0.95;
-      /* 2: holo scan sweeps the red away */
-      a.call(function () { stEl.textContent = 'Scanning'; pnT.textContent = 'Scanning'; }, null, t)
+      /* 2: holo scan sweeps the screen and clears the red */
+      a.call(function () { stEl.textContent = 'Scanning'; pnT.textContent = 'Scanning'; bg.c1 = RED; bg.a1 = 0; }, null, t)
         .add(typeOn(pnB, 'Scanning visitor', 0.45), t)
-        .set(sweep, { opacity: 1, top: '-48%' }, t + 0.15)
-        .to(sweep, { top: '100%', duration: 1.15, ease: 'power1.inOut' }, t + 0.15)
-        .fromTo(red, { clipPath: 'inset(0% 0% 0% 0%)' }, { clipPath: 'inset(100% 0% 0% 0%)', duration: 1.15, ease: 'power1.inOut', immediateRender: false }, t + 0.15)
-        .call(function () { pn.classList.remove('al'); }, null, t + 0.7)
-        .to(sweep, { opacity: 0, duration: 0.2 }, t + 1.2);
-      t += 1.55;
-      /* 3: teal achievement */
-      a.add(burst(0, 0.85, 0.28), t - 0.08).call(function () { pn.classList.add('tl'); }, null, t);
+        .fromTo(bg, { s: 0 }, { s: 1, duration: 1.4, ease: 'power1.inOut', immediateRender: false }, t + 0.15)
+        .call(function () { bg.a0 = 0; bg.s = 0; }, null, t + 1.6);
+      t += 1.8;
+      /* 3: teal for the achievement */
+      a.call(function () { bg.c0 = TEAL; }, null, t).to(bg, { a0: 1, duration: 0.4, ease: 'power2.out' }, t).add(burst(0, 0.85, 0.28), t - 0.08);
       t += say(MSG[1], t) + 0.95;
       /* 4: back to neutral for the quest */
-      a.add(burst(0, 0.85, 0.28), t - 0.08).call(function () { pn.classList.remove('tl'); }, null, t);
+      a.to(bg, { a0: 0, duration: 0.4, ease: 'power2.inOut' }, t).add(burst(0, 0.85, 0.28), t - 0.08);
       t += say(MSG[2], t) + 0.95;
       a.add(burst(0, 1, 0.3), t - 0.1)
         .to(pn, { clipPath: 'inset(50% 0% 50% 0%)', duration: 0.18, ease: 'power3.in' }, t)
