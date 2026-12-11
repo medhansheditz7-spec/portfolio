@@ -1020,20 +1020,20 @@
         'precision mediump float;uniform vec2 r;uniform float p,t,g;',
         'float h(vec2 q){return fract(sin(dot(q,vec2(127.1,311.7)))*43758.5453);}',
         'float n(vec2 q){vec2 i=floor(q),f=fract(q);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1.,0.)),f.x),mix(h(i+vec2(0.,1.)),h(i+1.),f.x),f.y);}',
-        'float fb(vec2 q){float s=0.,a=.5;for(int k=0;k<5;k++){s+=a*n(q);q*=2.03;a*=.5;}return s;}',
+        'float fb(vec2 q){float s=0.,a=.5;for(int k=0;k<4;k++){s+=a*n(q);q*=2.03;a*=.5;}return s;}',
         'float field(vec2 uv,float dx){vec2 q=uv;q.x=(q.x+dx)*r.x/r.y;float d=length((uv-vec2(.5,.56))*vec2(r.x/r.y,1.));return fb(q*2.6+vec2(0.,t*.05))*.86+(1.-d)*.2;}',
         'void main(){vec2 uv=gl_FragCoord.xy/r;',
         'float tk=floor(t*16.);float row=floor(uv.y*110.);float hr=h(vec2(row,tk));',
         'float dx=step(.9-g*.08,hr)*(h(vec2(row*.71,tk+3.))-.5)*g*.16;',
         'float th=mix(1.08,-.04,p);',
-        'float v=field(uv,dx);float vr=field(uv,dx+.004+g*.012);float vb=field(uv,dx-.004-g*.012);',
+        'float v=field(uv,dx);float o=.012+g*.02;',
         'float a=1.-smoothstep(th-.008,th+.008,v);',
         'float live=step(.001,p)*(1.-step(.999,p));',
         'float e=(1.-smoothstep(0.,.03,abs(v-th)))*live;',
-        'float er=(1.-smoothstep(0.,.03,abs(vr-th)))*live;float eb=(1.-smoothstep(0.,.03,abs(vb-th)))*live;',
+        'float er=(1.-smoothstep(0.,.03,abs(v-th-o)))*live;float eb=(1.-smoothstep(0.,.03,abs(v-th+o)))*live;',
         'float sl=.9+.1*step(1.,mod(gl_FragCoord.y,3.));float gr=(h(gl_FragCoord.xy+tk)-.5)*.035;',
         'vec3 ink=vec3(.043)*sl+gr;',
-        'vec3 col=ink+vec3(.95,.07,.17)*er+vec3(.91,.89,.85)*e*.55+vec3(.05,.05,.12)*eb;',
+        'vec3 col=ink+vec3(.95,.07,.17)*er+vec3(.91,.89,.85)*e*.42+vec3(.03,.03,.05)*eb;',
         'col+=vec3(.79,.07,.17)*step(.001,abs(dx))*.08*a*g;',
         'float al=clamp(max(a,max(er,max(e,eb))*.95),0.,1.);',
         'gl_FragColor=vec4(col*al,al);}'
@@ -1054,7 +1054,7 @@
     }
     function sizeCv() {
       if (!gl) return;
-      var s = Math.min(window.devicePixelRatio || 1, 1.5) * 0.7;
+      var s = Math.min(window.devicePixelRatio || 1, 1.5) * (window.innerWidth < 900 ? 0.6 : 0.5);
       cv.width = Math.round(window.innerWidth * s); cv.height = Math.round(window.innerHeight * s);
       gl.viewport(0, 0, cv.width, cv.height);
     }
