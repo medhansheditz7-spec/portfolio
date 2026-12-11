@@ -381,10 +381,7 @@ float disp(vec3 p){
 void main(){
   vec3 nn = normalize(position);
   float d = disp(nn);
-  float a = atan(nn.y, nn.x);
-  float arm = pow(abs(cos(a * 4.0 + uTime * 0.15)), 9.0) * (1.0 - abs(nn.z) * 0.5);
-  float fill = aRnd < 0.42 ? (0.25 + aRnd * 1.7) : 1.0;
-  vec3 pos = nn * (1.0 + d) * mix(1.0, fill * (0.55 + arm * 1.85), uPix);
+  vec3 pos = nn * (1.0 + d);
   vec4 mv = modelViewMatrix * vec4(pos, 1.0);
   vec4 cp = projectionMatrix * mv;
   vec2 sc = (cp.xy / cp.w * 0.5 + 0.5) * uView;
@@ -417,7 +414,8 @@ void main(){
   float pm = smoothstep(0.35, 0.75, uPix);
   vec3 dotCol = mix(vec3(0.62, 0.2, 0.24), vec3(0.95, 0.93, 0.88), vDepth);
   vec3 hot = mix(vec3(1.0, 0.27, 0.22), vec3(1.0, 0.8, 0.66), step(0.86, vRnd));
-  float a = mix(dotA * (0.35 + vDepth * 0.65), (gA + halo) * (vRnd < 0.42 ? 0.45 : 0.85), pm) * uShow;
+  float keep = mix(1.0, step(0.4, vRnd) * smoothstep(0.38, 0.62, vDepth), pm);
+  float a = mix(dotA * (0.35 + vDepth * 0.65), (gA + halo) * (0.5 + vDepth * 0.5), pm) * uShow * keep;
   vec3 col = mix(dotCol, hot * (1.0 + gA * 0.5), pm);
   if (a < 0.01) discard;
   gl_FragColor = vec4(col * a, a);
@@ -601,8 +599,8 @@ function keys() {
       heroEnd: { x: 0.66, y: 0.46, r: 0.46, amp: 0.5, hue: 0.2, orb: 0, pt: 0, pix: 0 },
       ch: [
         { x: 0.74, y: 0.5, r: 0.3, amp: 0.34, hue: 0.0, orb: 0, pt: 1, pix: 0 },
-        { x: 0.27, y: 0.52, r: 0.2, amp: 0.2, hue: 0.22, orb: 0, pt: 1, pix: 1 },
-        { x: 0.7, y: 0.5, r: 0.22, amp: 0.3, hue: 0.45, orb: 1, pt: 0, pix: 1 },
+        { x: 0.25, y: 0.52, r: 0.27, amp: 0.3, hue: 0.22, orb: 0, pt: 1, pix: 1 },
+        { x: 0.7, y: 0.5, r: 0.22, amp: 0.26, hue: 0.45, orb: 1, pt: 1, pix: 1 },
         { x: 0.2, y: 0.54, r: 0.22, amp: 0.07, hue: 0.58, orb: 0, pt: 0, pix: 0 }
       ],
       out: { x: 0.84, y: 0.22, r: 0.17, amp: 0.36, hue: 0.1, orb: 0, pt: 0, pix: 0 }
@@ -613,8 +611,8 @@ function keys() {
     heroEnd: { x: 0.5, y: 0.5, r: 0.3, amp: 0.5, hue: 0.2, orb: 0, pt: 0, pix: 0 },
     ch: [
       { x: 0.5, y: 0.27, r: 0.19, amp: 0.34, hue: 0.0, orb: 0, pt: 1, pix: 0 },
-      { x: 0.5, y: 0.28, r: 0.12, amp: 0.2, hue: 0.22, orb: 0, pt: 1, pix: 1 },
-      { x: 0.5, y: 0.27, r: 0.13, amp: 0.3, hue: 0.45, orb: 1, pt: 0, pix: 1 },
+      { x: 0.5, y: 0.27, r: 0.18, amp: 0.3, hue: 0.22, orb: 0, pt: 1, pix: 1 },
+      { x: 0.5, y: 0.27, r: 0.13, amp: 0.26, hue: 0.45, orb: 1, pt: 1, pix: 1 },
       { x: 0.5, y: 0.27, r: 0.18, amp: 0.07, hue: 0.58, orb: 0, pt: 0, pix: 0 }
     ],
     out: { x: 0.8, y: 0.13, r: 0.1, amp: 0.36, hue: 0.1, orb: 0, pt: 0, pix: 0 }
@@ -709,7 +707,7 @@ function makePoints() {
   geo.setAttribute('aRnd', new THREE.BufferAttribute(rnd, 1));
   const bu = blobMat.uniforms;
   ptsMat = new THREE.ShaderMaterial({
-    vertexShader: PT_VERT, fragmentShader: PT_FRAG, transparent: true, depthTest: false, depthWrite: false,
+    vertexShader: PT_VERT, fragmentShader: PT_FRAG, transparent: true, depthTest: true, depthWrite: false,
     blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor,
     uniforms: {
       uTime, uAmp: bu.uAmp, uBulge: bu.uBulge, uSpike: bu.uSpike, uMouse: bu.uMouse,
@@ -889,7 +887,7 @@ function frame() {
     pts.visible = R > 1 && cur.pt > 0.015;
     pts.position.copy(blob.position);
     pts.scale.setScalar(Math.max(0.001, R));
-    pts.rotation.y = t * 0.12 * (1 - cur.pix); pts.rotation.x = Math.sin(t * 0.21) * 0.25 * (1 - cur.pix);
+    pts.rotation.y = t * 0.12; pts.rotation.x = Math.sin(t * 0.21) * 0.25;
     ptsMat.uniforms.uPix.value = cur.pix;
     ptsMat.uniforms.uShow.value = smooth(clamp(cur.pt * 1.25, 0, 1));
   }
@@ -906,13 +904,14 @@ function frame() {
   u.uSplit.value = 0.012 + Math.abs(velS) * 0.05 + burst * 0.04;
 
   /* poster orbit */
-  const showOrbit = cur.orb > 0.02 && R > 1;
+  const showOrbit = cur.orb > 0.3 && R > 1;
   orbit.visible = showOrbit;
   if (showOrbit) {
     orbit.position.copy(blob.position);
     orbit.rotation.x = ptr.ny * -0.12 + tilt.y * 0.2; orbit.rotation.z = ptr.nx * 0.08 + tilt.x * 0.15;
     const m = mobileMQ.matches;
-    const rho = R * (m ? 1.7 : 1.85) * cur.orb, size = R * (m ? 0.62 : 0.8) * cur.orb;
+    const oe = smooth(clamp((cur.orb - 0.3) / 0.7, 0, 1));
+    const rho = R * (m ? 1.7 : 1.85) * (0.8 + 0.2 * oe), size = R * (m ? 0.62 : 0.8) * oe;
     const spin = t * 0.38 + velS * 0.9;
     stickers.forEach((s) => {
       const a = s.a + spin;

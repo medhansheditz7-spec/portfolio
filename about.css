@@ -162,7 +162,7 @@
 /* tools in the kit */
 .num>span em{display:block;margin-top:6px;font:400 11px/1.2 var(--mono);letter-spacing:.06em;text-transform:uppercase;font-style:normal;color:var(--red2)}
 .tools{list-style:none;margin:6px 0 0;padding:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:12px 10px}
-.tools li{position:relative;display:grid;place-items:center;aspect-ratio:1;color:var(--paper);transition:color .3s,transform .4s var(--ease)}
+.tools li{position:relative;display:grid;place-items:center;aspect-ratio:1;color:var(--bc);transition:color .3s,transform .4s var(--ease)}
 .tools svg{width:62%;height:62%;overflow:visible}
 .tools li span{position:absolute;left:50%;bottom:-18px;transform:translateX(-50%);font:400 10px/1 var(--mono);letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;opacity:0;transition:opacity .25s;pointer-events:none;color:var(--paper)}
 @media (hover:hover) and (pointer:fine){
@@ -171,7 +171,7 @@
   .tools li{opacity:0;transform:translateY(8px) scale(.85)}
   .num-tools:hover .tools li,.num-tools:focus .tools li{opacity:1;transform:none;transition:opacity .3s,transform .45s var(--ease),color .3s}
   .num-tools:hover .tools li:nth-child(n){transition-delay:calc(var(--i,0) * 25ms),calc(var(--i,0) * 25ms),0s}
-  .tools li:hover{color:var(--bc);transform:scale(1.12)!important}
+  .tools li:hover{transform:scale(1.12)!important}
   .tools li:hover span{opacity:1}
   .num-tools{z-index:4}
 }
