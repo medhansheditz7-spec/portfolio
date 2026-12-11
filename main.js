@@ -1010,6 +1010,27 @@
     var stEl = $('#ld-st'), wrap = $('#ld-words'), cv = $('.ld-ink');
     var ink = { p: 0, g: 0 }, glitch = { v: 0 }, done = false;
     var GLY = 'ABCDEFGHJKLMNPRSTUVWXYZ0123456789#%&/<>=+*';
+    var pn = $('#ld-pn'), pnT = $('#ld-pn-t'), pnB = $('#ld-pn-b'), spd = 1, tls = [];
+    var MSG = [
+      ['Notification', 'A new visitor has entered.'],
+      ['Scan complete', '4 episodes found. Posters, brand content, motion and carousels.'],
+      ['Quest', 'Find the work that earns a second look.']
+    ];
+    function typeOn(el, text, dur) {
+      var o = { p: 0 };
+      return gsap.to(o, { p: 1, duration: dur, ease: 'none', onUpdate: function () {
+        var n = text.length, at = o.p * (n + 3), out = '';
+        for (var i = 0; i < n; i++) {
+          var ch = text[i];
+          if (i < at - 3 || ch === ' ') out += (i < at ? ch : (ch === ' ' ? ' ' : ''));
+          else if (i < at) out += GLY[(Math.random() * GLY.length) | 0];
+        }
+        el.textContent = o.p >= 1 ? text : out;
+      } });
+    }
+    function fast() { if (spd > 1) return; spd = 3; tls.forEach(function (t) { t.timeScale(3); }); }
+    ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(function (ev) { loader.addEventListener(ev, fast, { passive: true }); });
+    window.addEventListener('keydown', fast);
 
     /* ---- ink layer (WebGL), falls back to a plain fade */
     var gl = null, prog, uR, uP, uT, uG, t0 = performance.now();
@@ -1108,6 +1129,11 @@
     }
     function paintGlitch() {
       var g = glitch.v;
+      if (g > 0.02 && Math.random() < 0.5 + g * 0.4) {
+        var px = (Math.random() - 0.5) * 22 * g;
+        pn.style.setProperty('--jx', px.toFixed(1) + 'px'); pn.style.setProperty('--jk', ((Math.random() - 0.5) * 8 * g).toFixed(1) + 'deg');
+        pn.style.setProperty('--ts', (px * 0.6).toFixed(1) + 'px 0 rgba(255,85,102,.85),' + (-px * 0.5).toFixed(1) + 'px 0 rgba(231,228,218,.5)');
+      } else { pn.style.setProperty('--jx', '0px'); pn.style.setProperty('--jk', '0deg'); pn.style.setProperty('--ts', 'none'); }
       words.forEach(function (o) {
         var fsz = parseFloat(o.el.style.fontSize);
         o.ly.forEach(function (ly, j) {
@@ -1141,21 +1167,38 @@
     Promise.race([fontsReady, new Promise(function (r) { setTimeout(r, 1500); })]).then(function () {
       fitName(); build();
       gsap.ticker.add(tick);
-      var a = gsap.timeline();
-      a.to(dec, { v: 1, duration: 1.25, ease: 'power1.inOut' }, 0.15)
-        .add(burst(0, 0.9, 0.35), 0.15).add(burst(0, 0.6, 0.3), 0.75).add(burst(0, 1, 0.4), 1.25)
-        .call(function () { stEl.textContent = 'Decoding'; }, null, 0.3);
+      var a = gsap.timeline(); tls.push(a); a.timeScale(spd);
+      var t = 0.15;
+      a.call(function () { stEl.textContent = 'Connecting'; }, null, 0)
+        .fromTo(pn, { clipPath: 'inset(50% 50% 50% 50%)' }, { clipPath: 'inset(50% 0% 50% 0%)', duration: 0.22, ease: 'power3.out' }, t)
+        .to(pn, { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.3, ease: 'power3.out' }, t + 0.22)
+        .add(burst(0, 0.8, 0.3), t + 0.1);
+      t += 0.5;
+      MSG.forEach(function (m, i) {
+        var len = 0.3 + m[1].length * 0.007;
+        if (i > 0) a.add(burst(0, 0.85, 0.28), t - 0.08);
+        a.call(function () { pnT.textContent = m[0]; if (i === 1) stEl.textContent = 'Scanning'; }, null, t)
+          .add(typeOn(pnB, m[1], len), t);
+        t += len + 0.42;
+      });
+      a.add(burst(0, 1, 0.3), t - 0.1)
+        .to(pn, { clipPath: 'inset(50% 0% 50% 0%)', duration: 0.18, ease: 'power3.in' }, t)
+        .to(pn, { clipPath: 'inset(50% 50% 50% 50%)', duration: 0.16, ease: 'power3.in' }, t + 0.18)
+        .call(function () { stEl.textContent = 'Decoding'; }, null, t + 0.2);
+      t += 0.38;
+      a.to(dec, { v: 1, duration: 0.95, ease: 'power1.inOut' }, t)
+        .add(burst(0, 0.9, 0.35), t).add(burst(0, 1, 0.4), t + 0.6);
       Promise.all([ready(), new Promise(function (r) { a.eventCallback('onComplete', r); })]).then(travel);
     });
 
     function travel() {
       stEl.textContent = 'Ready';
       paintText();
-      var b = gsap.timeline({ onComplete: land });
+      var b = gsap.timeline({ onComplete: land }); tls.push(b); b.timeScale(spd);
       b.to(ink, { p: 1, duration: 1.5, ease: 'power2.inOut' }, 0)
         .to(ink, { g: 1, duration: 0.45, ease: 'power2.out' }, 0).to(ink, { g: 0, duration: 0.9, ease: 'power2.in' }, 0.5)
         .to(glitch, { v: 1, duration: 0.3, ease: 'power2.out' }, 0.1).to(glitch, { v: 0, duration: 0.8, ease: 'power3.in' }, 0.45)
-        .to('.ld-top', { opacity: 0, duration: 0.4 }, 0.1)
+        .to('.ld-top,.ld-bot', { opacity: 0, duration: 0.4 }, 0.1)
         .add(function () { heroIn({ noName: true }); }, 0.45);
       words.forEach(function (o, i) {
         b.to(o.el, { x: 0, y: 0, scale: 1, duration: 1.25, ease: 'expo.inOut' }, 0.12 + i * 0.05);
