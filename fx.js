@@ -165,16 +165,7 @@
       if (!spotOn) { spotOn = true; sx = tx; sy = ty; }
       if (!spotRun) { spotRun = true; requestAnimationFrame(spotLoop); }
       trailColor = colorFor(e.target);
-      if (Math.hypot(tx - lx, ty - ly) > 4) {
-        pts.push({ x: tx, y: ty, t: performance.now(), c: trailColor });
-        if (pts.length > 40) pts.shift();
-        lx = tx; ly = ty; kick();
-      }
-    }, { passive: true });
-    window.addEventListener('pointerdown', function (e) {
-      if (e.pointerType && e.pointerType !== 'mouse') return;
-      trailColor = colorFor(e.target);
-      fx.burst(e.clientX, e.clientY, 9);
+
     }, { passive: true });
 
     /* the ring grows over big type */

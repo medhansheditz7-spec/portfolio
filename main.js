@@ -1013,8 +1013,8 @@
     var pn = $('#ld-pn'), pnT = $('#ld-pn-t'), pnB = $('#ld-pn-b'), spd = 1, tls = [];
     var MSG = [
       ['Notification', 'A new visitor has entered.'],
-      ['Scan complete', '4 episodes found. Posters, brand content, motion and carousels.'],
-      ['Quest', 'Find the work that earns a second look.']
+      ['Achievement unlocked', 'Good taste. You found the right link.'],
+      ['Quest', 'Stay awhile and look around.']
     ];
     function typeOn(el, text, dur) {
       var o = { p: 0 };
@@ -1175,11 +1175,11 @@
         .add(burst(0, 0.8, 0.3), t + 0.1);
       t += 0.5;
       MSG.forEach(function (m, i) {
-        var len = 0.3 + m[1].length * 0.007;
+        var len = 0.35 + m[1].length * 0.012;
         if (i > 0) a.add(burst(0, 0.85, 0.28), t - 0.08);
         a.call(function () { pnT.textContent = m[0]; if (i === 1) stEl.textContent = 'Scanning'; }, null, t)
           .add(typeOn(pnB, m[1], len), t);
-        t += len + 0.42;
+        t += len + 0.95;
       });
       a.add(burst(0, 1, 0.3), t - 0.1)
         .to(pn, { clipPath: 'inset(50% 0% 50% 0%)', duration: 0.18, ease: 'power3.in' }, t)

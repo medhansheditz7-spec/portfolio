@@ -32,7 +32,7 @@
 @keyframes cue{to{background-position:0 -100%}}
 
 /* manifesto: bone paper sheet slides over the 3D */
-.a-man{position:relative;z-index:2;padding:clamp(90px,13vw,200px) var(--a-pad) clamp(90px,12vw,190px);clip-path:polygon(0 clamp(24px,4vw,64px),100% 0,100% 100%,0 100%);margin-top:calc(clamp(24px,4vw,64px)*-1)}
+.a-man{position:relative;z-index:2;transform:translateZ(0);backface-visibility:hidden;contain:paint;padding:clamp(90px,13vw,200px) var(--a-pad) clamp(90px,12vw,190px);clip-path:polygon(0 clamp(24px,4vw,64px),100% 0,100% 100%,0 100%);margin-top:calc(clamp(24px,4vw,64px)*-1)}
 .a-man .a-tag{position:absolute;left:var(--a-pad);top:clamp(120px,15vw,230px);color:var(--red)}
 .man-big{margin:0;text-indent:clamp(110px,22vw,420px);font-size:clamp(34px,6.2vw,108px);font-weight:820;line-height:.98;letter-spacing:-.03em;text-transform:uppercase}
 .man-big .w{display:inline-block;opacity:.14;text-indent:0}
@@ -48,7 +48,7 @@
 .anim:not(.calm) .chap{position:absolute;inset:0;padding:calc(var(--navH) + 20px) var(--a-pad) 40px;opacity:0;visibility:hidden}
 .chap.r{align-items:flex-end;text-align:right}
 .chap-n{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--red2)}
-.chap-t{margin:0;font-size:clamp(52px,10.6vw,184px);font-weight:850;line-height:.86;letter-spacing:-.035em;text-transform:uppercase}
+.chap-t{margin:0;font-size:clamp(44px,7.6vw,138px);white-space:nowrap;font-weight:850;line-height:.86;letter-spacing:-.035em;text-transform:uppercase}
 .chap-p{margin:0;max-width:36ch;font-size:clamp(18px,1.55vw,23px);line-height:1.5;color:var(--paper)}
 .chap-num{position:absolute;left:calc(var(--a-pad) - 1vw);top:50%;transform:translateY(-52%);font-size:clamp(230px,42vw,680px);font-weight:850;font-stretch:125%;line-height:.8;letter-spacing:-.06em;color:transparent;-webkit-text-stroke:1.5px rgba(231,228,218,.17);pointer-events:none;z-index:-1;user-select:none}
 .chap.r .chap-num{left:auto;right:calc(var(--a-pad) - 1vw)}
@@ -58,11 +58,11 @@
 .calm .chap-num,.calm .rail{display:none}
 
 /* numbers */
-.a-nums{position:relative;z-index:2;display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(18px,3vw,44px);padding:clamp(70px,9vw,140px) var(--a-pad);border-top:1px solid var(--bline);perspective:900px}
+.a-nums{position:relative;z-index:2;display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(18px,3vw,44px);row-gap:clamp(40px,6vw,90px);padding:clamp(70px,9vw,140px) var(--a-pad);border-top:1px solid var(--bline);perspective:900px}
 .num{position:relative;display:flex;flex-direction:column;gap:10px;padding:clamp(18px,2.4vw,34px) 0;border-top:1px solid var(--bline);transform-style:preserve-3d;will-change:transform}
 .num::before{content:"";position:absolute;left:0;top:-2px;height:3px;width:100%;background:var(--red);transform:scaleX(var(--bar,0));transform-origin:left}
 .calm .num{--bar:1}
-.num-v{display:flex;font-size:clamp(84px,15vw,250px);font-weight:850;font-stretch:112%;line-height:.82;letter-spacing:-.04em;color:var(--paper);font-variant-numeric:tabular-nums}
+.num-v{display:flex;font-size:clamp(76px,11vw,190px);font-weight:850;font-stretch:112%;line-height:.82;letter-spacing:-.04em;color:var(--paper);font-variant-numeric:tabular-nums}
 .dg{display:block;height:.84em;overflow:hidden}
 .dg-s{display:block;will-change:transform}
 .dg-s s{display:block;height:.84em;line-height:.84;text-decoration:none}
@@ -128,14 +128,16 @@
   .anim:not(.calm) .story{height:560vh}
   .anim:not(.calm) .chap{justify-content:flex-end;padding-bottom:calc(36px + env(safe-area-inset-bottom))}
   .chap.r{align-items:flex-start;text-align:left}
-  .chap-t{font-size:clamp(46px,13.4vw,92px)}
+  .chap-t{font-size:clamp(30px,10vw,76px)}
   .chap-p{font-size:18px;max-width:none}
   .chap-num{font-size:78vw;top:34%;left:auto;right:-6vw;transform:translateY(-50%)}
   .chap.r .chap-num{left:auto;right:-6vw}
   .rail{right:6px;gap:12px}
-  .a-nums{grid-template-columns:1fr}
-  .num{flex-direction:row;align-items:baseline;gap:16px;flex-wrap:wrap}
-  .num-v{font-size:clamp(72px,24vw,140px)}
+  .a-nums{grid-template-columns:1fr 1fr;column-gap:18px;row-gap:28px}
+  .num{gap:8px}
+  .num>span{font-size:15px}
+  .num-v{font-size:clamp(52px,17vw,96px)}
+  .num-tools{grid-column:1/-1}
   .disc a{grid-template-columns:2.4em 1fr}
   .d-d{grid-column:2;font-size:18px}
   .d-t{font-size:clamp(30px,9vw,60px)}
@@ -156,3 +158,26 @@
 .a-lens{touch-action:pan-y}
 /* promote the layers that move every frame so they are moved by the compositor, not repainted */
 .anim:not(.calm) .chap-num,.anim:not(.calm) .chap-t{will-change:transform}
+
+/* tools in the kit */
+.num>span em{display:block;margin-top:6px;font:400 11px/1.2 var(--mono);letter-spacing:.06em;text-transform:uppercase;font-style:normal;color:var(--red2)}
+.tools{list-style:none;margin:6px 0 0;padding:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:12px 10px}
+.tools li{position:relative;display:grid;place-items:center;aspect-ratio:1;color:var(--paper);transition:color .3s,transform .4s var(--ease)}
+.tools svg{width:62%;height:62%;overflow:visible}
+.tools li span{position:absolute;left:50%;bottom:-18px;transform:translateX(-50%);font:400 10px/1 var(--mono);letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;opacity:0;transition:opacity .25s;pointer-events:none;color:var(--paper)}
+@media (hover:hover) and (pointer:fine){
+  .tools{position:absolute;left:0;right:-6%;top:calc(100% - 10px);z-index:5;padding:16px 14px 26px;background:rgba(14,14,14,.94);border:1px solid rgba(231,228,218,.16);box-shadow:0 30px 60px -20px rgba(0,0,0,.8);opacity:0;visibility:hidden;transform:translateY(10px);transition:opacity .35s var(--ease),transform .45s var(--ease),visibility 0s .45s}
+  .num-tools:hover .tools,.num-tools:focus-within .tools,.num-tools:focus .tools{opacity:1;visibility:visible;transform:none;transition:opacity .35s var(--ease),transform .45s var(--ease)}
+  .tools li{opacity:0;transform:translateY(8px) scale(.85)}
+  .num-tools:hover .tools li,.num-tools:focus .tools li{opacity:1;transform:none;transition:opacity .3s,transform .45s var(--ease),color .3s}
+  .num-tools:hover .tools li:nth-child(n){transition-delay:calc(var(--i,0) * 25ms),calc(var(--i,0) * 25ms),0s}
+  .tools li:hover{color:var(--bc);transform:scale(1.12)!important}
+  .tools li:hover span{opacity:1}
+  .num-tools{z-index:4}
+}
+@media (hover:none),(pointer:coarse){
+  .num>span em{display:none}
+  .tools{grid-template-columns:repeat(7,minmax(0,1fr));gap:14px 8px;margin-top:14px}
+  .tools li{color:var(--bc)}
+  .tools li span{display:none}
+}
