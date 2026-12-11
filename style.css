@@ -100,7 +100,7 @@ html.lenis,html.lenis body{height:auto}
 .menu ul a{display:block;font-size:clamp(46px,13vw,120px);font-weight:800;font-stretch:112%;line-height:1.02;text-decoration:none;letter-spacing:-.02em;padding:4px 0;transition:color .3s,translate .5s var(--ease)}
 .menu ul a::before{counter-increment:mi;content:"0" counter(mi);font:400 13px/1 var(--mono);letter-spacing:.06em;color:var(--red2);vertical-align:top;margin-right:14px;position:relative;top:.9em}
 .menu ul a:hover{color:var(--red2);translate:10px 0}
-.menu-foot a{text-decoration:none;overflow-wrap:anywhere}
+.menu-foot a{text-decoration:none;white-space:nowrap}
 .menu-foot{display:flex;flex-direction:column;gap:6px;font-size:17px;color:var(--bmute)}
 .menu-x{position:fixed;z-index:56;right:var(--pad);top:calc(var(--navH)/2 - 14px);color:var(--paper);font-weight:600;font-size:15px;display:none}
 .menu.on~.menu-x{display:block}
@@ -264,8 +264,9 @@ html.lenis,html.lenis body{height:auto}
 .c-big{margin:0;font-size:clamp(68px,16vw,270px);font-weight:850;font-stretch:125%;line-height:.82;letter-spacing:-.04em;text-transform:uppercase}
 .c-grid{display:grid;grid-template-columns:.8fr 1.2fr;gap:clamp(34px,6vw,110px);margin-top:clamp(40px,6vw,90px)}
 .c-copy p{margin:0 0 26px;max-width:30ch;font-size:clamp(19px,1.7vw,24px);color:var(--bmute)}
-.c-links{display:grid;gap:10px;font-size:clamp(18px,1.6vw,22px)}
-.c-links a{text-decoration:none;border-bottom:1.5px solid var(--bline);padding-bottom:6px;width:fit-content;max-width:100%;overflow-wrap:anywhere;transition:border-color .3s}
+.c-links{display:grid;gap:10px;font-size:clamp(15px,1.6vw,22px)}
+@media (max-width:420px){.c-links{font-size:min(18px,4.4vw)}}
+.c-links a{text-decoration:none;border-bottom:1.5px solid var(--bline);padding-bottom:6px;width:fit-content;max-width:100%;white-space:nowrap;transition:border-color .3s}
 .c-links a:hover{border-color:var(--red2)}
 form{display:grid;gap:22px}
 .fld{display:grid;gap:8px;position:relative}
@@ -485,3 +486,6 @@ html[data-surface=red] .cur-ring.lbl{background:var(--paper);color:var(--ink)}
 .pf-row a{text-decoration:none;opacity:.75;transition:opacity .25s,color .25s}
 .pf-row a:hover{opacity:1;color:var(--red2)}
 @media (max-width:599px){.pstory{height:150px}.pf-row{font-size:11px}}
+
+/* never split words */
+html{hyphens:manual;-webkit-hyphens:manual;overflow-wrap:normal;word-break:normal}
