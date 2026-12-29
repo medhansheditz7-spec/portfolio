@@ -482,7 +482,7 @@ html[data-surface=red] .cur-ring.lbl{background:var(--paper);color:var(--ink)}
 .pfoot{position:relative;z-index:3;background:var(--ink);color:var(--paper);border-top:1px solid rgba(231,228,218,.12)}
 .pstory{display:block;width:100%;height:clamp(170px,19vw,280px);image-rendering:pixelated;image-rendering:crisp-edges}
 .pf-row{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding:16px var(--pad) calc(16px + env(safe-area-inset-bottom));font-size:12px;letter-spacing:.06em;text-transform:uppercase;border-top:1px solid rgba(231,228,218,.1)}
-.pf-row nav{display:flex;gap:clamp(16px,2.4vw,32px)}
+.pf-row nav{display:flex;flex-wrap:wrap;gap:8px clamp(16px,2.4vw,32px)}.pf-row nav a{white-space:nowrap}
 .pf-row a{text-decoration:none;opacity:.75;transition:opacity .25s,color .25s}
 .pf-row a:hover{opacity:1;color:var(--red2)}
 @media (max-width:599px){.pstory{height:150px}.pf-row{font-size:11px}}
